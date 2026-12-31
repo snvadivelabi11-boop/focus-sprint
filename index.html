@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A private offline focus and break timer.">
+<title>Focus Sprint</title>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink:#202b25; --muted:#53645b; --accent:#245b42; --edge:#d6ded3; --paper:#f5f7ed; --card:#fff; }
+body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,sans-serif; background:var(--paper); color:var(--ink); }
+main { max-width:48rem; margin:auto; padding:2.25rem 1.25rem; }
+header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; }
+.brand { display:flex; align-items:center; gap:.65rem; font-weight:800; letter-spacing:-.02em; }
+.mark { display:grid; place-items:center; width:2.1rem; aspect-ratio:1; background:var(--accent); color:#fff; border-radius:.55rem; font-size:1.35rem; }
+.tag { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+h1 { font-size:clamp(2rem,5vw,3rem); margin:0 0 .5rem; letter-spacing:-.06em; line-height:1.08; }
+p { line-height:1.55; }
+.intro { color:var(--muted); margin:0 0 1.6rem; }
+.layout { display:grid; grid-template-columns:1.45fr 1fr; gap:1rem; }
+.card { border:1px solid var(--edge); border-radius:1.25rem; background:var(--card); padding:1.5rem; }
+.timer { text-align:center; min-width:0; }
+.timer[data-mode="break"] { --accent:#385f83; }
+.eyebrow { color:var(--accent); font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; }
+.dial { width:min(100%, 18rem); aspect-ratio:1; border:1px solid var(--edge); border-radius:50%; margin:1.5rem auto; display:grid; place-items:center; position:relative; background:#f9fbf7; }
+.dial svg { position:absolute; width:100%; height:100%; inset:0; transform:rotate(-90deg); }
+.dial circle { fill:none; stroke-width:5; }
+.track { stroke:#dfe9de; }
+.elapsed { stroke:var(--accent); stroke-linecap:round; }
+.digits { font-size:clamp(2.5rem,7vw,4.35rem); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.055em; line-height:1; }
+.state { color:var(--muted); margin:.5rem 0 0; font-size:.9rem; }
+.actions { display:flex; flex-wrap:wrap; gap:.65rem; justify-content:center;}
+button { min-height:44px; border:1px solid var(--edge); border-radius:.75rem; background:white; color:var(--ink); font:inherit; font-weight:700; cursor:pointer; padding:.7rem 1.05rem; }
+button.primary { background:var(--accent); color:white; border-color:var(--accent); min-width:9rem; }
+button:hover:not(:disabled) { filter:brightness(.94); }
+button:disabled { opacity:.55; cursor:default; }
+:focus-visible { outline:3px solid #1258bf; outline-offset:3px; }
+aside { display:grid; align-content:start; gap:1rem; }
+h2 { font-size:1.05rem; margin:0 0 1rem; }
+label { display:block; font-weight:650; font-size:.85rem; margin:1rem 0 .4rem; }
+input { width:100%; min-height:44px; border:1px solid #aebbad; border-radius:.6rem; color:var(--ink); background:white; font:inherit; padding:.6rem .75rem; }
+form button { width:100%; margin-top:1rem; }
+small { display:block; color:var(--muted); line-height:1.5; }
+.count { font-size:2.25rem; font-weight:800; margin:0; line-height:1; font-variant-numeric:tabular-nums; }
+#config-message { min-height:1.2rem; margin-top:.5rem; }
+footer { color:var(--muted); font-size:.8rem; margin-top:1.2rem; }
+@media (max-width:650px) { .layout { grid-template-columns:1fr; } aside { grid-template-columns:1fr; } main { padding:1.25rem .85rem; } .card {padding:1.15rem;} }
+</style>
+<script src="timer.js" defer></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="mark" aria-hidden="true">◷</span> Focus Sprint</div><span class="tag">Offline timer</span></header>
+<h1>Make time for one thing.</h1>
+<p class="intro">A little focus, a little rest. Repeat at your own pace.</p>
+<div class="layout">
+<section class="card timer" id="timer-card" data-mode="focus" aria-labelledby="phase">
+<div class="eyebrow" id="phase">Focus session</div>
+<div class="dial">
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle class="track" cx="50" cy="50" r="46"/>
+<circle id="ring" class="elapsed" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="0 100"/>
+</svg>
+<div>
+<div class="digits" id="time" role="timer" aria-label="Time remaining">25:00</div>
+<p class="state" id="status" role="status">Ready to focus</p>
+</div>
+</div>
+<div class="actions"><button type="button" class="primary" id="toggle">Start focus</button><button type="button" id="reset">Reset timer</button></div>
+</section>
+<aside>
+<section class="card">
+<h2>Session settings</h2>
+<form id="settings">
+<label for="focus">Focus (minutes)</label><input id="focus" type="number" value="25" min="1" max="120" step="1" required>
+<label for="break">Break (minutes)</label><input id="break" type="number" value="5" min="1" max="60" step="1" required>
+<button id="apply" type="submit">Apply durations</button>
+<small id="config-message" role="status">Set your pace before starting.</small>
+</form>
+</section>
+<section class="card">
+<h2>Completed focus sessions</h2><p class="count" id="completed">0</p><small>Counts completed focus intervals in this tab.</small>
+</section>
+</aside>
+</div>
+<footer>No accounts, trackers, or uploads. The next interval starts only when you choose.</footer>
+<noscript>Enable JavaScript in your browser to run the timer.</noscript>
+</main>
+</body>
+</html>
